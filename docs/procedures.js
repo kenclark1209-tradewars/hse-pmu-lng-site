@@ -97,6 +97,6 @@ function nsrpDetail(){
  const r=nsrpRows.find(x=>x[0]===nsrpKey);if(!r)return nsrpFlowDetail();
  const btn=(text,mode,lang)=>'<button aria-pressed="'+(mode===sopMode&&(mode==='flow'||lang===sopLang))+'" onclick="selectSop(\''+mode+'\',\''+lang+'\')">'+text+'</button>';
  const vi=nsrpViTargets(r[0]).map((x,i)=>'<a class="nsrp-online-link'+(i?' nsrp-appendix':'')+'" href="'+esc(x.url)+'">'+esc(x.label)+'</a>').join('');
- const actions='<div class="sopbar">'+vi+btn('PMU · English','document','en')+btn('Lưu đồ','flow',sopLang)+btn('Đối chiếu tệp gốc','source','vi')+'</div><p class="pmu-language-note">Tiếng Việt mở bản dịch tham chiếu trong thư viện riêng. English là quy trình đề xuất cho dự án, không phải tài liệu đã ban hành.</p>';
+ const actions='<div class="sopbar">'+vi+btn('PMU · English','document','en')+btn('Lưu đồ','flow',sopLang)+btn('Đối chiếu tệp gốc','source','vi')+'</div><p class="pmu-language-note">Tiếng Việt mở bản dịch tham khảo, đọc trực tiếp không cần đăng nhập. English là quy trình đề xuất cho dự án, không phải tài liệu đã ban hành.</p>';
  return (sopMode==='flow'?'':'<div class="ph"><div><h2>'+esc(r[2])+'</h2></div></div>')+actions+procFormsPanel(r)+(sopMode==='source'?sourceMenu(r[0]):sopMode==='flow'?nsrpFlowDetail():'<div class="info"><div class="tools"><button onclick="saveSop()">Download English copy</button><button onclick="nsrpTask()">Open tracking task</button></div>'+sopText(r,'en')+'</div>');
 }
