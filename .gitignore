@@ -1,0 +1,8 @@
+.env*
+*.pem
+*.key
+*.pdf
+*.7z
+*phien.json
+.DS_Store
+node_modules/

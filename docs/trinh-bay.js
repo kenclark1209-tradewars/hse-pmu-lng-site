@@ -1,0 +1,5 @@
+const gate=document.getElementById('gate');
+const checks=[...gate.querySelectorAll('input[type=checkbox]')];
+function decide(n){return n===3?{label:'ĐỦ ĐỂ TRÌNH QUYẾT ĐỊNH',text:'Đã kiểm đủ 3 nhóm bằng chứng. Chưa cho làm lại nếu chưa có quyết định theo phân quyền.',next:'Trình người có thẩm quyền quyết định; ghi điều kiện, người duyệt và thông báo cho ca sau.'}:{label:'GIỮ GIAO DIỆN',text:'Chưa đủ 3 nhóm bằng chứng. Không cho xe vào vùng xung đột.',next:'Giữ hiện trạng; giao EPC khép điểm thiếu, ca sau tiếp nhận trạng thái.'}}
+function refresh(){const n=checks.filter(x=>x.checked).length,v=decide(n);document.getElementById('decision').classList.toggle('ready',n===3);document.getElementById('verdict').textContent=v.label;document.getElementById('basis').textContent=v.text;document.getElementById('ev').textContent=n+'/3 nhóm đã kiểm';document.getElementById('next-step').textContent=v.next;}
+gate.addEventListener('change',refresh);gate.addEventListener('reset',()=>setTimeout(refresh,0));refresh();
