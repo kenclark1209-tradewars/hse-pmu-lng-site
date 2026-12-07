@@ -13,3 +13,4 @@
 .show-header a:focus-visible{outline:3px solid var(--show-mint);outline-offset:3px}
 @media(max-width:760px){.show-top{align-items:flex-start;flex-direction:column;margin-bottom:1.35rem}.show-intro{grid-template-columns:1fr}.show-header{padding-bottom:1.45rem}.show-route{max-width:38rem}.show-brand img{width:44px;height:44px}}
 @media print{.show-header,.show-route{background:white;color:black;border-color:#aaa}.show-header a,.show-brand strong,.show-brand small,.show-date{color:black}.show-skip{display:none}.show-intro{display:block}}
+.show-actions{display:flex;gap:.6rem;flex-wrap:wrap}.show-actions .action-secondary{color:#174e42;background:#eff8f4;border:1px solid #81aa9e}
