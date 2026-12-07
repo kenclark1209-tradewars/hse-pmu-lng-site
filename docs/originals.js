@@ -23,7 +23,7 @@ async function readSourceIndex(file){
   }
   pos=next;seen++;
  }
- if(seen!==tail.getUint16(end+10,true)||!map.size)throw Error('Hãy chọn đúng gói hồ sơ NSRP dạng ZIP.');
+ if(seen!==tail.getUint16(end+10,true)||!map.size)throw Error('Hãy chọn đúng gói hồ sơ nguồn dạng ZIP.');
  return map;
 }
 async function sourceBlob(name,file,map){
@@ -66,17 +66,17 @@ async function attachSources(input,vi){
  try{
   if(vi){
    const f=files[0],m=await readSourceIndex(f);
-   if(!m.has('NSRP/manifest.json')||m.get('NSRP/manifest.json').size>100000)throw Error('Đây không phải gói bản dịch tiếng Việt.');
+   if(!m.has('NSRP/manifest.json')||m.get('NSRP/manifest.json').size>100000)throw Error('Đây không phải gói nội dung tiếng Việt.');
    const manifest=JSON.parse(await (await sourceBlob('NSRP/manifest.json',f,m)).text());
-   if(manifest.version!==1||!Array.isArray(manifest.documents)||manifest.documents.length!==59)throw Error('Danh mục bản dịch không hợp lệ.');
+   if(manifest.version!==1||!Array.isArray(manifest.documents)||manifest.documents.length!==59)throw Error('Danh mục nội dung không hợp lệ.');
    const validated=new Map();
    for(const r of manifest.documents){
     if(!/^S-000-1654-[\w-]+\.pdf$/.test(r.filename)||!(/^[a-f0-9]{64}$/.test(r.sha256))||!Number.isInteger(r.pages)||r.pages<1||r.pages>500)throw Error('Mục tài liệu không hợp lệ.');
     const k='NSRP/'+r.filename;
-    if(validated.has(k)||!m.has(k.replace(/\.pdf$/,'.html')))throw Error('Thiếu hoặc trùng tệp bản dịch.');
+    if(validated.has(k)||!m.has(k.replace(/\.pdf$/,'.html')))throw Error('Thiếu hoặc trùng tệp tiếng Việt.');
     validated.set(k,r);
    }
-   if([...validated.values()].reduce((n,r)=>n+r.pages,0)!==1315)throw Error('Tổng số trang của bản dịch không khớp.');
+   if([...validated.values()].reduce((n,r)=>n+r.pages,0)!==1315)throw Error('Tổng số trang tiếng Việt không khớp.');
    if(epoch!==sourceAttachEpoch[slot])return;
    sourceViArchive=f;sourceViIndex=m;sourceManifest=validated;
   }else if(files.length===1&&/\.zip$/i.test(files[0].name)){
@@ -87,7 +87,7 @@ async function attachSources(input,vi){
   }else{
    const m=new Map(sourcePdfs);
    for(const f of files){
-    if(!/^S-000-1654-[\w-]+\.pdf$/i.test(f.name)||f.size>100*1024*1024)throw Error('Chọn PDF tiếng Anh có tên gốc của NSRP, hoặc chọn một ZIP gốc.');
+    if(!/^S-000-1654-[\w-]+\.pdf$/i.test(f.name)||f.size>100*1024*1024)throw Error('Chọn PDF tiếng Anh có tên gốc trong danh mục, hoặc chọn một ZIP gốc.');
     m.set('NSRP/'+f.name,f);
    }
    sourcePdfs=m;
@@ -133,7 +133,7 @@ function appendSourceContent(from,to){
    }
    appendSourceContent(item,el);
   }
-  if(tag==='table'){const wrap=sourceMake('div');wrap.className='nsrp-table';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Bảng trong bản dịch');wrap.append(el);to.append(wrap);}
+  if(tag==='table'){const wrap=sourceMake('div');wrap.className='nsrp-table';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Bảng trong nội dung tiếng Việt');wrap.append(el);to.append(wrap);}
   else to.append(el);
  }
 }
@@ -149,7 +149,7 @@ async function showSource(bilingual,withEn=true){
    const proof=sourceManifest.get(name)?.sha256;
    if(proof){
     const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');
-    if(hash!==proof)throw Error('PDF không khớp phiên bản của bản dịch. Chọn lại đúng PDF gốc.');
+    if(hash!==proof)throw Error('PDF không khớp phiên bản tiếng Việt. Chọn lại đúng PDF gốc.');
    }
    if(!current())return;
    url=URL.createObjectURL(new Blob([blob],{type:'application/pdf'}));sourceUrl=url;
@@ -174,7 +174,7 @@ async function showSource(bilingual,withEn=true){
   }
   if(bilingual){translation.append(viHeading,translated);pane.append(translation);}
   area.append(toolbar,pane);status.textContent='';
-  let viMessage='Đang đọc bản dịch tiếng Việt…',sequence=0;
+  let viMessage='Đang đọc nội dung tiếng Việt…',sequence=0;
   function renderTranslation(){
    if(!bilingual)return;
    viHeading.textContent='Tiếng Việt · Trang PDF '+page;
@@ -198,8 +198,8 @@ async function showSource(bilingual,withEn=true){
       const m=/^p(\d+)$/i.exec(a.id);articles.set(m?Number(m[1]):i+1,a);
      });
      if(articles.size!==sourceManifest.get(name)?.pages)throw Error('Số trang Việt không khớp danh mục.');
-     viMessage='Chưa có bản dịch cho trang này trong gói đang mở.';
-    }catch{articles.clear();viMessage='Không tìm thấy bản dịch cho tài liệu này trong gói đang mở.';}
+     viMessage='Chưa có nội dung tiếng Việt cho trang này trong gói đang mở.';
+    }catch{articles.clear();viMessage='Không tìm thấy nội dung tiếng Việt cho tài liệu này trong gói đang mở.';}
     if(current()){renderTranslation();if(pdfFailed)enableViFallback();}
    })();
   }
